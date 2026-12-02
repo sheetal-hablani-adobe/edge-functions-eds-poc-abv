@@ -437,3 +437,17 @@ The CDN caches the final response returned by the Edge Function. A CDN purge cle
 ## References
 
 https://www.fastly.com/documentation/guides/compute/
+
+## /assembled – runtime page assembly (POC)
+
+`src/assemble.js` serves `/assembled/<path>`: it fetches the page, `/nav.plain.html` and
+`/footer.plain.html` from the `bv-poc-dynamic-wknd` Edge Delivery site in parallel, puts the
+fragments into `<header>` / `<footer>` as `<template data-edge-fragment>`, prefixes root-relative
+URLs with `/assembled`, merges the `Surrogate-Key` values and sets `Last-Modified` to the newest.
+The function caches nothing itself (`CacheOverride("pass")`); the CDN keeps the page 5 minutes
+(`s-maxage=300`, browser `max-age=0`). Assets under `/assembled/*` are passed through.
+Based on Adobe's `edge-delivery-transformer` example.
+
+- Debug URL: `https://edgefunction-p233852-e2376453-my-edge-function.adobeaemcloud.com/assembled/`
+- Publish CDN (after the config pipeline): `https://publish-p233852-e2376453.adobeaemcloud.com/assembled/`
+- Site code: branch `edge-assembly` of `bv-poc-dynamic-wknd` (header/footer read the templates)

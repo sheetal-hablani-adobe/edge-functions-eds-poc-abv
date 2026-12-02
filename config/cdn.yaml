@@ -25,3 +25,9 @@ data:
         action:
           type: selectAemOrigin
           originName: edgefunction-my-edge-function
+      - name: route-assembled-pages-to-edge-function
+        # /assembled and /assembled/* – runtime page assembly (pages and their assets)
+        when: { reqProperty: path, matches: "^/assembled(/.*)?$" }
+        action:
+          type: selectAemOrigin
+          originName: edgefunction-my-edge-function
