@@ -13,6 +13,14 @@ data:
           - type: set
             queryParam: ip
             value: { reqProperty: clientIp }
+      # /assembled-weather pages show local weather: pass the visitor IP to the function
+      - name: add-client-ip-to-assembled-weather
+        # pages only (no file extension, or .html) – assets stay one cache entry for everyone
+        when: { reqProperty: path, matches: "^/assembled-weather(/([^.]*|.*\\.html))?$" }
+        actions:
+          - type: set
+            queryParam: ip
+            value: { reqProperty: clientIp }
   originSelectors:
     rules:
       - name: route-weather-to-edge-function
@@ -28,6 +36,12 @@ data:
       - name: route-assembled-pages-to-edge-function
         # /assembled and /assembled/* – runtime page assembly (pages and their assets)
         when: { reqProperty: path, matches: "^/assembled(/.*)?$" }
+        action:
+          type: selectAemOrigin
+          originName: edgefunction-my-edge-function
+      - name: route-assembled-weather-to-edge-function
+        # /assembled-weather and /assembled-weather/* – assembled page with local weather
+        when: { reqProperty: path, matches: "^/assembled-weather(/.*)?$" }
         action:
           type: selectAemOrigin
           originName: edgefunction-my-edge-function

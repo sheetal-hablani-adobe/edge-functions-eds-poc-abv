@@ -451,3 +451,17 @@ Based on Adobe's `edge-delivery-transformer` example.
 - Debug URL: `https://edgefunction-p233852-e2376453-my-edge-function.adobeaemcloud.com/assembled/`
 - Publish CDN (after the config pipeline): `https://publish-p233852-e2376453.adobeaemcloud.com/assembled/`
 - Site code: branch `edge-assembly` of `bv-poc-dynamic-wknd` (header/footer read the templates)
+
+## /assembled-weather – assembled page with local weather (POC)
+
+`src/assemble-weather.js` serves `/assembled-weather/<path>`: the same page assembly as
+`/assembled`, plus a "Local weather from the edge: <city> · <t>°C" line at the top of the page.
+The function runs on every request because the page is personal (`Cache-Control: private, no-store`);
+its parts are cached inside the function (fetch cache, 5 min): page / nav / footer shared by everyone
+(surrogate keys `assembled-weather-page|nav|footer`), the forecast per location (rounded coordinates,
+key `assembled-weather-forecast`). `x-edge-fetch-ms` shows how long each part took.
+`/assembled` and `/weather` are unchanged.
+
+- Debug URL: `https://edgefunction-p233852-e2376453-my-edge-function.adobeaemcloud.com/assembled-weather/`
+- Publish CDN (after the config pipeline): `https://publish-p233852-e2376453.adobeaemcloud.com/assembled-weather/`
+- Purge the parts: `aio aem edge-functions purge-cache my-edge-function -k assembled-weather-page`
